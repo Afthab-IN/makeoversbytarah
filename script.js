@@ -339,11 +339,18 @@ buildGallery();
 // ==========================================
 // TESTIMONIALS SLIDER
 // ==========================================
+// The testimonials markup was removed (see the note in index.html). Everything
+// below is kept so restoring the section is markup only, but it must not run
+// against elements that no longer exist: goToTestimonial() dereferenced
+// testimonialsTrack unguarded, and the setInterval fired every 5s, so leaving
+// it would have thrown on a timer forever and killed nothing visibly while
+// filling the console of anyone who opened it.
 let currentTestimonial = 0;
 const testimonialsTrack = document.getElementById('testimonialsTrack');
 const testimonialsDots = document.querySelectorAll('.testimonials-dot');
 
 function goToTestimonial(index) {
+  if (!testimonialsTrack) return;
   currentTestimonial = index;
   testimonialsTrack.style.transform = `translateX(${-index * 100}%)`;
   testimonialsDots.forEach((d, i) => d.classList.toggle('active', i === index));
@@ -353,8 +360,10 @@ testimonialsDots.forEach(dot => {
   dot.addEventListener('click', () => goToTestimonial(parseInt(dot.dataset.index)));
 });
 
-let testimonialTimer = setInterval(() => goToTestimonial((currentTestimonial + 1) % 3), CONFIG.testimonialInterval);
 const slider = document.querySelector('.testimonials-slider');
+let testimonialTimer = slider
+  ? setInterval(() => goToTestimonial((currentTestimonial + 1) % 3), CONFIG.testimonialInterval)
+  : null;
 if (slider) {
   slider.addEventListener('mouseenter', () => clearInterval(testimonialTimer));
   slider.addEventListener('mouseleave', () => {
